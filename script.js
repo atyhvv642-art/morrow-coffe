@@ -35,7 +35,6 @@ themeButton.addEventListener('click', () => {
 function updateThemeButton() {
   const dark = body.classList.contains('dark');
   themeButton.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
-  themeButton.querySelector('span').textContent = dark ? '☼' : '☾';
 }
 
 menuButton.addEventListener('click', () => {
@@ -96,7 +95,7 @@ function renderOrder() {
     const controls = document.createElement('div');
     controls.className = 'quantity';
     const minus = document.createElement('button');
-    minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', `Убрать один: ${name}`);
+    minus.type = 'button'; minus.textContent = '-'; minus.setAttribute('aria-label', `Убрать один: ${name}`);
     const quantityText = document.createElement('span'); quantityText.textContent = String(quantity);
     const plus = document.createElement('button');
     plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', `Добавить ещё: ${name}`);
