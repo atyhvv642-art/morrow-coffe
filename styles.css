@@ -117,3 +117,56 @@ body.dark .header{color:#f2eade}body.dark .hero-shade{background:linear-gradient
   .header-actions .cart-button { min-width: 88px; height: 36px; padding-inline: 8px; gap: 6px; }
   .header-actions .cart-count { flex-basis: 20px; width: 20px; height: 20px; }
 }
+
+
+/* Final mobile menu icon fix: deterministic hamburger-to-close animation. */
+@media (max-width: 760px) {
+  .header-actions .menu-toggle {
+    position: relative;
+    display: block;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .header-actions .menu-toggle span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: block;
+    width: 16px;
+    height: 1.5px;
+    margin: 0;
+    border: 0;
+    background: currentColor;
+    transform-origin: center;
+    transition: transform .22s ease, opacity .18s ease;
+  }
+  .header-actions .menu-toggle span:first-child {
+    transform: translate(-50%, calc(-50% - 5px));
+  }
+  .header-actions .menu-toggle span:nth-child(2) {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+  .header-actions .menu-toggle span:last-child {
+    transform: translate(-50%, calc(-50% + 5px));
+  }
+  .header-actions .menu-toggle[aria-expanded="true"] span:first-child {
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .header-actions .menu-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+  .header-actions .menu-toggle[aria-expanded="true"] span:last-child {
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+}
+@media (max-width: 390px) {
+  .header-actions .menu-toggle {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
+}
