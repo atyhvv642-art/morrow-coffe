@@ -10,6 +10,7 @@ const countNode = document.querySelector('.cart-count');
 const toast = document.querySelector('.toast');
 const order = new Map();
 let toastTimer;
+body.classList.add('motion-ready');
 
 let savedTheme = null;
 try {
@@ -28,13 +29,13 @@ themeButton.addEventListener('click', () => {
   } catch {
     // Переключение темы работает и без сохранения настройки.
   }
-  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#1f211e' : '#f6f3ed';
   updateThemeButton();
 });
 
 function updateThemeButton() {
   const dark = body.classList.contains('dark');
   themeButton.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#24241f' : '#f3efe5';
 }
 
 menuButton.addEventListener('click', () => {
@@ -44,10 +45,44 @@ menuButton.addEventListener('click', () => {
   nav.classList.toggle('open', opening);
 });
 nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMobileNav));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeMobileNav();
+});
 function closeMobileNav() {
   menuButton.setAttribute('aria-expanded', 'false');
   menuButton.setAttribute('aria-label', 'Открыть меню');
   nav.classList.remove('open');
+}
+
+const revealNodes = document.querySelectorAll('[data-reveal]');
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12 });
+  revealNodes.forEach((node) => revealObserver.observe(node));
+} else {
+  revealNodes.forEach((node) => node.classList.add('is-visible'));
+}
+
+const storyPhoto = document.querySelector('.story-photo img');
+const desktopMotion = window.matchMedia('(min-width: 761px) and (prefers-reduced-motion: no-preference)');
+if (storyPhoto && desktopMotion.matches) {
+  let parallaxFrame = 0;
+  const updateStoryPhoto = () => {
+    if (parallaxFrame) return;
+    parallaxFrame = window.requestAnimationFrame(() => {
+      const bounds = storyPhoto.parentElement.getBoundingClientRect();
+      const offset = Math.max(-18, Math.min(18, (bounds.top + bounds.height / 2 - window.innerHeight / 2) * -0.035));
+      storyPhoto.style.transform = `translate3d(0, ${offset}px, 0)`;
+      parallaxFrame = 0;
+    });
+  };
+  window.addEventListener('scroll', updateStoryPhoto, { passive: true });
+  updateStoryPhoto();
 }
 
 document.querySelectorAll('.filter').forEach((button) => {
@@ -58,7 +93,7 @@ document.querySelectorAll('.filter').forEach((button) => {
       filter.setAttribute('aria-pressed', String(selected));
     });
     const category = button.dataset.category;
-    document.querySelectorAll('.product-card').forEach((card) => {
+    document.querySelectorAll('.menu-items .product-card').forEach((card) => {
       card.hidden = category !== 'all' && card.dataset.category !== category;
     });
   });
