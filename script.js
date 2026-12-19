@@ -1,14 +1,25 @@
-// Prevent embedded/mobile browsers from restoring an old scroll position on entry.
-// This keeps the hero visible and allows its entrance animation to play on a fresh visit.
+// Start the homepage at the hero instead of inheriting an old in-app-browser
+// scroll position or a stale section hash (common in embedded VK browsers).
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 function resetInitialScrollPosition() {
-  // Preserve intentional in-page links such as #menu or #visit.
-  if (window.location.hash) return;
-  window.scrollTo(0, 0);
-  requestAnimationFrame(() => window.scrollTo(0, 0));
-  // Some in-app browsers apply their saved position shortly after pageshow.
-  window.setTimeout(() => window.scrollTo(0, 0), 120);
+  // This is a portfolio homepage: a fresh visit should always start at the hero.
+  // Remove stale hashes such as #menu that embedded browsers can retain between visits.
+  if (window.location.hash) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+
+  const goToHero = () => window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  goToHero();
+  requestAnimationFrame(() => {
+    goToHero();
+    requestAnimationFrame(goToHero);
+  });
+
+  // VK and other embedded browsers may restore their saved scroll offset after pageshow.
+  // A short, bounded retry handles that without interfering with normal later scrolling.
+  window.setTimeout(goToHero, 150);
+  window.setTimeout(goToHero, 450);
 }
 
 window.addEventListener('pageshow', resetInitialScrollPosition);
