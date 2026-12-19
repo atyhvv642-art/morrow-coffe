@@ -1,3 +1,18 @@
+// Prevent embedded/mobile browsers from restoring an old scroll position on entry.
+// This keeps the hero visible and allows its entrance animation to play on a fresh visit.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+function resetInitialScrollPosition() {
+  // Preserve intentional in-page links such as #menu or #visit.
+  if (window.location.hash) return;
+  window.scrollTo(0, 0);
+  requestAnimationFrame(() => window.scrollTo(0, 0));
+  // Some in-app browsers apply their saved position shortly after pageshow.
+  window.setTimeout(() => window.scrollTo(0, 0), 120);
+}
+
+window.addEventListener('pageshow', resetInitialScrollPosition);
+
 const body = document.body;
 const themeButton = document.querySelector('.theme-toggle');
 const menuButton = document.querySelector('.menu-toggle');
